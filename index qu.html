@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<title>Вопросительные слова</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,Roboto,sans-serif;background:#f2f5f9;color:#1b2733}
+header{position:sticky;top:0;z-index:5;background:#1f4e79;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0}
+.back{background:none;border:0;color:#fff;font-size:24px;padding:0 6px}
+main{padding:12px;max-width:640px;margin:0 auto;padding-bottom:60px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px #0001}
+.tap{cursor:pointer}
+.bar{height:8px;background:#e1e8f0;border-radius:6px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:#2e9e5b}
+small{color:#667}
+nav{display:flex;gap:5px;margin-bottom:12px;position:sticky;top:52px;z-index:4;background:#f2f5f9;padding:4px 0}
+nav button{flex:1;padding:10px 2px;border:0;border-radius:10px;background:#dde6f0;font-size:14px}
+nav button.on{background:#1f4e79;color:#fff}
+button{font-size:15px}
+button[data-act]{padding:11px 16px;border:0;border-radius:10px;background:#1f4e79;color:#fff;margin:6px 6px 0 0}
+button.ghost{background:#dde6f0!important;color:#1b2733!important}
+.w{display:flex;align-items:center;gap:8px}
+.w .num{background:#1f4e79;color:#fff;border-radius:50%;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.w .en{font-size:22px;font-weight:700;color:#1f4e79}
+.w .ru{margin-left:auto;text-align:right;color:#445}
+.mn{margin:8px 0;padding:8px 10px;background:#fff8e1;border-left:4px solid #f5b400;border-radius:6px;line-height:1.4}
+.hl{color:#d35400;font-weight:800}
+.ex{margin-top:6px;line-height:1.4}
+.ex i{color:#667}
+.pic{width:100%;border-radius:10px;margin-top:8px}
+.flash{background:#fff;border-radius:18px;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:30px;font-weight:700;text-align:center;padding:20px;box-shadow:0 2px 8px #0002;margin-bottom:10px;color:#1f4e79}
+.flash .back-side{font-size:16px;font-weight:400;color:#1b2733;width:100%;text-align:left}
+.row{display:flex;gap:8px}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qt{font-size:13px;color:#667;margin:10px 0 4px}
+.prompt{font-size:20px;font-weight:600;line-height:1.35;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;padding:13px;margin-bottom:7px;border:2px solid #dde6f0;background:#fff;border-radius:10px;font-size:16px}
+.opt.ok{border-color:#2e9e5b;background:#e6f6ec}
+.opt.bad{border-color:#d33;background:#fdeaea}
+#ans{width:100%;padding:12px;border:2px solid #bcc8d6;border-radius:10px;font-size:17px}
+.fb{padding:10px;border-radius:10px;margin:10px 0;line-height:1.4}
+.fb.good{background:#e6f6ec}.fb.bad{background:#fdeaea}
+.slots{min-height:54px;border:2px dashed #bcc8d6;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.tok{padding:9px 13px;border:0;border-radius:8px;background:#dde6f0;font-size:17px}
+.slots .tok{background:#1f4e79;color:#fff}
+.big{font-size:44px;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+
+<script>
+/* ================= ДАННЫЕ (из PDF) ================= */
+// w — слово, ru — перевод, mn — ассоциация, fig — номер рисунка, alts — допустимые ответы при вводе
+const Q=[
+{w:"Who?",ru:"Кто?",note:"к одушевлённому существительному",mn:"Кто? — здесь самый ХУДОЙ",ex:"Who is she?",exRu:"Кто она?",alts:["who"],fig:4},
+{w:"What?",ru:"Что?",mn:"Что это у бегемота? ВОТ у него это жиВОТ",ex:"What is your name?",exRu:"Как тебя зовут?",alts:["what"],fig:11},
+{w:"Which?",ru:"Какой из? / Который?",mn:"Который сэндВИЧ ты выбираешь?",ex:"Which sandwich do you choose?",exRu:"Который сэндвич ты выбираешь?",alts:["which"],fig:6},
+{w:"What for?",ru:"Зачем? С какой целью?",note:"Более привычный порядок слов: What do you lock your door for? (в таблице было «What for do you lock…»).",mn:"Зачем закрываешь дверь? — ОТ ВОРА",ex:"What do you lock your door for?",exRu:"Зачем ты закрываешь дверь на замок?",alts:["what for"],fig:12},
+{w:"What color?",ru:"Какого цвета?",mn:"Какого цвета? — ВАТКА",ex:"What is your favorite color?",exRu:"Какой твой любимый цвет?",alts:["what color"],fig:13},
+{w:"When?",ru:"Когда?",mn:"Когда мы поедем в ВЕНу?",ex:"When is your birthday?",exRu:"Когда твой день рождения?",alts:["when"],fig:10},
+{w:"Where?",ru:"Где?",mn:"ГДЕ здесь твой ВЕЕР?",ex:"Where is your family?",exRu:"Где твоя семья?",alts:["where"],fig:7},
+{w:"Where … to?",ru:"Куда?",mn:"Куда? — ВЕТЕР дует (флюгер показывает)",ex:"Where are you going to?",exRu:"Куда ты собираешься?",alts:["where to"],fig:8},
+{w:"Where … from?",ru:"Откуда?",note:"место рождения и жизни",mn:"Откуда это? — ВЕТРОМ принесло",ex:"Where are you from?",exRu:"Ты откуда?",alts:["where from"],fig:9},
+{w:"Why?",ru:"Почему?",mn:"ВАЙ ВАЙ ВАЙ, почему не режем караВАЙ?",ex:"Why are you angry?",exRu:"Почему ты сердишься?",alts:["why"],fig:1},
+{w:"How?",ru:"Как?",mn:"Смотри КАК пёс заГАВкал",ex:"How are you?",exRu:"Как дела?",alts:["how"],fig:14},
+{w:"How much?",ru:"Сколько? (неисчисляемое)",note:"+ неисчисляемые существительные",mn:"Сколько стоит этот ГАМАК?",ex:"How much money is in your pocket?",exRu:"Сколько денег в твоём кармане?",alts:["how much"],fig:18},
+{w:"How many?",ru:"Сколько? (исчисляемое)",note:"+ исчисляемые существительные",mn:"Сколько хотдогов ты съел, уГОМОНись!",ex:"How many hot dogs did you eat?",exRu:"Сколько хот-догов ты съел?",alts:["how many"],fig:19},
+{w:"How old?",ru:"Сколько лет?",mn:"Сколько лет мужчине с ГАЛСТуком?",ex:"How old are you?",exRu:"Сколько тебе лет?",alts:["how old"],fig:16},
+{w:"How often?",ru:"Как часто?",mn:"Как часто ты ГОВОРИШЬ с родителями?",ex:"How often do you eat?",exRu:"Как часто ты ешь?",alts:["how often"],fig:17},
+{w:"How long?",ru:"Как долго?",mn:"Как долго можно проехать на ГАЛЛОНЕ топлива?",ex:"How long does it take?",exRu:"Как долго это занимает?",alts:["how long"],fig:20},
+{w:"How far?",ru:"Как далеко?",mn:"Как далеко тянется эта ГОФРА?",ex:"How far do you live from the center?",exRu:"Как далеко ты живёшь от центра?",alts:["how far"],fig:21},
+{w:"How + прилагательное",ru:"Насколько?",note:"How big, how bright, how tall…",mn:"Насколько? — блюдо ты СХАВАЛ",ex:"How big is it?",exRu:"Насколько это большое?",alts:["how"],fig:15},
+{w:"Whom?",ru:"Кого? / Кому?",mn:"Кого ты хочешь встретить в ГУМе?",ex:"Whom do you trust?",exRu:"Кому ты доверяешь?",alts:["whom"],fig:3},
+{w:"Who … with?",ru:"С кем?",mn:"С кем ты поедешь в КРУИЗ?",ex:"Who do you want to play with?",exRu:"С кем ты хочешь поиграть?",alts:["who with"],fig:5},
+{w:"Whose?",ru:"Чей?",mn:"Чей это ГУСЬ?",ex:"Whose car is this?",exRu:"Чья это машина?",alts:["whose"],fig:2}
+];
+
+// Предложения с пропуском: [предложение, ответ, [неверные варианты]]
+const FILL=[
+["___ is she? — She is my teacher.","Who",["What","Whose","Which"]],
+["___ is your name? — Anna.","What",["Who","Whom","Why"]],
+["___ sandwich do you choose, this or that? — This one.","Which",["Whose","When","How many"]],
+["___ do you lock your door for? — To keep thieves out.","What",["When","Where","Whom"]],
+["___ color is your car? — Red.","What",["Where","Whose","How"]],
+["___ is your birthday? — In May.","When",["Where","Why","How"]],
+["___ is your family? — At home.","Where",["When","Who","Why"]],
+["___ are you going to? — To the cinema.","Where",["When","How","Whose"]],
+["___ are you from? — I'm from Spain.","Where",["When","Who","Why"]],
+["___ are you angry? — Because you are late.","Why",["How","When","What"]],
+["___ are you? — I'm fine, thanks.","How",["What","Who","Which"]],
+["___ money is in your pocket? — Ten dollars.","How much",["How many","How old","How far"]],
+["___ hot dogs did you eat? — Five!","How many",["How much","How often","How long"]],
+["___ are you? — I'm 25.","How old",["How long","How far","How often"]],
+["___ do you call your parents? — Every day.","How often",["How long","How far","How many"]],
+["___ does it take to get there? — About an hour.","How long",["How far","How much","How often"]],
+["___ do you live from the center? — Two kilometers.","How far",["How long","How old","How many"]],
+["___ big is this box? — Very big.","How",["What","Which","Whose"]],
+["___ do you trust? — My best friend.","Whom",["Whose","Which","Where"]],
+["___ do you want to play with? — With Tom.","Who",["Whose","Where","What"]],
+["___ car is this? — It's Tom's.","Whose",["Who","Whom","What"]],
+["___ is that man? — He is my uncle.","Who",["What","Whose","Where"]],
+["___ is the party? — On Friday.","When",["Where","Why","How"]],
+["___ is the bank? — Near the park.","Where",["When","Which","Why"]],
+["___ is your phone number? — 555-12-34.","What",["Who","Where","Whose"]],
+["___ bag is this? — It's mine.","Whose",["Who","Which","What"]]
+];
+
+// Перевод вопросов: [русский, [допустимые варианты]]
+const TR=[
+["Кто она?",["Who is she?"]],
+["Как тебя зовут?",["What is your name?"]],
+["Какой сэндвич ты выбираешь?",["Which sandwich do you choose?"]],
+["Зачем ты закрываешь дверь на замок?",["What do you lock your door for?","What for do you lock your door?","Why do you lock your door?"]],
+["Какой твой любимый цвет?",["What is your favorite color?","What's your favorite color?"]],
+["Когда твой день рождения?",["When is your birthday?","When's your birthday?"]],
+["Где твоя семья?",["Where is your family?","Where's your family?"]],
+["Куда ты собираешься?",["Where are you going to?","Where are you going?"]],
+["Откуда ты?",["Where are you from?"]],
+["Почему ты сердишься?",["Why are you angry?"]],
+["Как дела?",["How are you?"]],
+["Сколько денег в твоём кармане?",["How much money is in your pocket?","How much money do you have in your pocket?"]],
+["Сколько хот-догов ты съел?",["How many hot dogs did you eat?"]],
+["Сколько тебе лет?",["How old are you?"]],
+["Как часто ты ешь?",["How often do you eat?"]],
+["Как долго это занимает?",["How long does it take?"]],
+["Как далеко ты живёшь от центра?",["How far do you live from the center?"]],
+["Насколько это большое?",["How big is it?"]],
+["Кому ты доверяешь?",["Whom do you trust?","Who do you trust?"]],
+["С кем ты хочешь поиграть?",["Who do you want to play with?","Whom do you want to play with?","With whom do you want to play?"]],
+["Чья это машина?",["Whose car is this?"]]
+];
+
+const MODES=[
+["fill","Вставьте вопросительное слово","Выберите слово для пропуска в диалоге"],
+["mn","Ассоциация → слово","Угадайте слово по запоминалке"],
+["en2ru","Слово → перевод","Выберите правильный перевод"],
+["ru2en","Перевод → слово","Напишите вопросительное слово"],
+["tr","Переведите вопрос","Напишите вопрос целиком по-английски"],
+["order","Соберите вопрос","Расставьте слова в правильном порядке"]
+];
+
+/* ================= УТИЛИТЫ ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const hl=t=>esc(t).replace(/[а-яё]*[А-ЯЁ]{2,}[а-яё]*/g,m=>`<b class="hl">${m}</b>`);
+const nz=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/colour/g,'color').replace(/favourite/g,'favorite').replace(/centre/g,'center').replace(/\.{2,}|…/g,' ').replace(/[.,!?;:]/g,'').replace(/\s+/g,' ').trim();
+const clean=w=>w.replace(/…/g,'...');
+function speak(t){
+  if(!('speechSynthesis' in window))return;
+  const u=new SpeechSynthesisUtterance(t.replace(/…/g,' ').replace(/\+.*$/,'how'));u.lang='en-US';u.rate=.85;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+const pic=n=>`<img class="pic" src="img/${n}.jpg" alt="" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='img/${n}.png'}else{this.remove()}">`;
+
+/* ================= СОСТОЯНИЕ ================= */
+let S;try{S=JSON.parse(localStorage.getItem('qw_en'))}catch(e){}
+S=Object.assign({learned:{},best:{}},S||{});
+const save=()=>localStorage.setItem('qw_en',JSON.stringify(S));
+let tab='words', run=null, cards={queue:null,flip:false,all:false};
+
+/* ================= ГЕНЕРАТОРЫ ВОПРОСОВ ================= */
+const mkFill=f=>({kind:'choice',title:'Вставьте вопросительное слово',prompt:esc(f[0]),options:shuffle([f[1],...f[2]]),correct:f[1],show:f[0].replace('___',f[1])});
+const mkMn=q=>({kind:'choice',title:'Какое вопросительное слово зашифровано?',prompt:hl(q.mn),options:shuffle([q,...sample(Q.filter(x=>x!==q),3)]).map(x=>clean(x.w)),correct:clean(q.w),show:clean(q.w)+' — '+q.ru});
+const mkEn2ru=q=>({kind:'choice',title:'Выберите перевод',prompt:esc(clean(q.w)),options:shuffle([q,...sample(Q.filter(x=>x!==q),3)]).map(x=>x.ru),correct:q.ru,show:q.ru+' ('+q.ex+')'});
+const mkRu2en=q=>({kind:'type',title:'Напишите вопросительное слово по-английски',prompt:esc(q.ru)+(q.note?`<br><small>${esc(q.note)}</small>`:''),alts:q.alts,show:clean(q.w)});
+const mkTr=t=>({kind:'type',title:'Переведите вопрос на английский',prompt:esc(t[0]),alts:t[1],show:t[1][0]});
+const mkOrder=t=>{
+  const tokens=t[1][0].replace(/\?$/,'').split(' ').map((w,i)=>i?w:w.toLowerCase());
+  let sh=shuffle(tokens.map((_,i)=>i));
+  if(tokens.length>1)while(sh.join()===tokens.map((_,i)=>i).join())sh=shuffle(sh);
+  return {kind:'order',title:'Соберите вопрос из слов',prompt:esc(t[0]),tokens:sh.map(i=>tokens[i]),alts:t[1],show:t[1][0]};
+};
+function build(m){
+  if(m==='fill')return sample(FILL,10).map(mkFill);
+  if(m==='mn')return sample(Q,10).map(mkMn);
+  if(m==='en2ru')return sample(Q,10).map(mkEn2ru);
+  if(m==='ru2en')return sample(Q,10).map(mkRu2en);
+  if(m==='tr')return sample(TR,8).map(mkTr);
+  if(m==='order')return sample(TR,8).map(mkOrder);
+  if(m==='test')return shuffle([...sample(FILL,4).map(mkFill),...sample(Q,4).map(mkMn),...sample(Q,3).map(mkEn2ru),...sample(Q,3).map(mkRu2en),...sample(TR,3).map(mkTr),...sample(TR,3).map(mkOrder)]);
+}
+function start(m){run={mode:m,qs:build(m),i:0,score:0,res:null,pick:[]};render();scrollTo(0,0)}
+
+/* ================= ЭКРАНЫ ================= */
+function wordsHTML(){
+  return `<div class="card"><small>Нажмите на слово, чтобы услышать произношение. Выучено: ${Object.keys(S.learned).length} из ${Q.length}</small></div>`+
+  Q.map((q,i)=>`<div class="card"><div class="w"><span class="num">${i+1}</span><span class="en tap" data-speak="${esc(q.w)}">🔊 ${esc(q.w)}</span><span class="ru">${esc(q.ru)}</span></div>
+  ${q.note?`<small>${esc(q.note)}</small>`:''}
+  <div class="mn">💡 ${hl(q.mn)}</div>
+  <div class="ex tap" data-speak="${esc(q.ex)}">🔊 <b>${esc(q.ex)}</b><br><i>${esc(q.exRu)}</i></div>${pic(q.fig)}</div>`).join('');
+}
+function cardsHTML(){
+  if(!cards.queue){
+    let q=cards.all?Q.slice():Q.filter(x=>!S.learned[x.w]);
+    if(!q.length)q=Q.slice();
+    cards.queue=shuffle(q);cards.flip=false;cards.all=false;
+  }
+  if(!cards.queue.length)return `<div class="card">🎉 Все карточки пройдены!<br><button data-act="restart">Пройти заново</button></div>`;
+  const q=cards.queue[0];
+  const front=`${esc(q.w)}<small style="font-weight:400;margin-top:10px">нажмите, чтобы увидеть перевод</small>`;
+  const back=`<div>${esc(q.w)}</div><div style="font-size:20px;margin:6px 0">${esc(q.ru)}</div><div class="back-side"><div class="mn">💡 ${hl(q.mn)}</div><div class="ex"><b>${esc(q.ex)}</b><br><i>${esc(q.exRu)}</i></div>${pic(q.fig)}</div>`;
+  return `<div class="flash tap" data-act="flip">${cards.flip?back:front}</div>
+  <div class="row"><button data-act="say" class="ghost">🔊</button><button data-act="again" class="ghost">Повторить</button><button data-act="know">Знаю ✓</button></div>
+  <p><small>Осталось карточек: ${cards.queue.length}</small></p>`;
+}
+function menuHTML(isTest){
+  if(isTest){
+    const b=S.best.test;
+    return `<div class="card"><b>Итоговый тест</b><p>20 вопросов всех типов вперемешку.</p><small>Лучший результат: ${b==null?'—':b+'/20'}</small><br><button data-start="test">Начать тест</button></div>`;
+  }
+  return MODES.map(([k,t,d])=>`<div class="card mode"><div><b>${t}</b><br><small>${d}</small><br><small>Лучший результат: ${S.best[k]==null?'—':S.best[k]+'/'+build(k).length}</small></div><button data-start="${k}">Начать</button></div>`).join('')+
+  `<button data-act="reset" class="ghost">Сбросить прогресс</button>`;
+}
+function qHTML(){
+  const q=run.qs[run.i],N=run.qs.length,n=run.i+1,r=run.res;
+  let h=`<div class="card"><small>Вопрос ${n} из ${N} · Верно: ${run.score}</small><div class="bar"><i style="width:${(n-1)/N*100}%"></i></div>
+  <div class="qt">${q.title}</div><div class="prompt">${q.prompt}</div>`;
+  if(q.kind==='choice'){
+    h+=q.options.map((o,i)=>{
+      let c='';if(r){if(o===q.correct)c='ok';else if(i===r.sel)c='bad'}
+      return `<button class="opt ${c}" data-opt="${i}" ${r?'disabled':''}>${esc(o)}</button>`}).join('');
+  }else if(q.kind==='type'){
+    h+=`<input id="ans" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ваш ответ" value="${r?esc(r.val):''}" ${r?'disabled':''}>`;
+    if(!r)h+=`<button data-act="check">Проверить</button>`;
+  }else{
+    h+=`<div class="slots">${run.pick.map(i=>`<button class="tok" data-unpick="${i}" ${r?'disabled':''}>${esc(q.tokens[i])}</button>`).join('')}</div>
+    <div class="pool">${q.tokens.map((t,i)=>run.pick.includes(i)?'':`<button class="tok" data-pick="${i}" ${r?'disabled':''}>${esc(t)}</button>`).join('')}</div>`;
+    if(!r)h+=`<button data-act="check">Проверить</button><button data-act="clear" class="ghost">Сбросить</button>`;
+  }
+  if(r){
+    h+=`<div class="fb ${r.ok?'good':'bad'}">${r.ok?'✅ Верно!':'❌ Правильно:'} <b>${esc(q.show)}</b></div>
+    <button data-act="next">${n<N?'Дальше →':'Результат'}</button>`;
+  }
+  return h+'</div>';
+}
+function resultHTML(){
+  const N=run.qs.length,p=Math.round(run.score/N*100);
+  const msg=p>=90?'Отлично! 🏆':p>=70?'Хорошо! 👍':p>=50?'Неплохо, повторите слова ещё раз':'Вернитесь к вкладке «Слова» и карточкам';
+  return `<div class="card"><div class="big">${run.score} / ${N}</div><p style="text-align:center">${msg}</p>
+  <button data-start="${run.mode}">Ещё раз</button><button data-act="exit" class="ghost">К заданиям</button></div>`;
+}
+function render(){
+  if(run){
+    $('#top').innerHTML=`<button class="back" data-act="exit">←</button><h1>${run.mode==='test'?'Итоговый тест':MODES.find(m=>m[0]===run.mode)[1]}</h1>`;
+    $('#app').innerHTML=run.i>=run.qs.length?resultHTML():qHTML();
+    const a=$('#ans');if(a&&!run.res)a.focus();
+    return;
+  }
+  $('#top').innerHTML='<h1>Вопросительные слова</h1>';
+  const tabs=[['words','Слова'],['cards','Карточки'],['practice','Задания'],['test','Тест']];
+  const body={words:wordsHTML,cards:cardsHTML,practice:()=>menuHTML(false),test:()=>menuHTML(true)}[tab]();
+  $('#app').innerHTML=`<nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>`+body;
+}
+
+/* ================= ЛОГИКА ================= */
+function check(){
+  const q=run.qs[run.i];let ok=false,val='';
+  if(q.kind==='type'){val=$('#ans').value;ok=q.alts.some(a=>nz(a)===nz(val))}
+  else if(q.kind==='order'){val=run.pick.map(i=>q.tokens[i]).join(' ');ok=q.alts.some(a=>nz(a)===nz(val))}
+  run.res={ok,val};if(ok)run.score++;render();
+}
+function next(){
+  run.i++;run.res=null;run.pick=[];
+  if(run.i>=run.qs.length){
+    const old=S.best[run.mode];if(old==null||run.score>old)S.best[run.mode]=run.score;save();
+  }
+  render();scrollTo(0,0);
+}
+function act(a){
+  if(a==='flip'){cards.flip=!cards.flip;render()}
+  else if(a==='say')speak(cards.queue[0].w);
+  else if(a==='know'){S.learned[cards.queue[0].w]=1;save();cards.queue.shift();cards.flip=false;render()}
+  else if(a==='again'){cards.queue.push(cards.queue.shift());cards.flip=false;render()}
+  else if(a==='restart'){cards.queue=null;cards.all=true;render()}
+  else if(a==='check')check();
+  else if(a==='next')next();
+  else if(a==='clear'){run.pick=[];render()}
+  else if(a==='exit'){run=null;render()}
+  else if(a==='reset'&&confirm('Сбросить весь прогресс?')){S={learned:{},best:{}};save();cards.queue=null;render()}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-tab],[data-speak],[data-start],[data-opt],[data-pick],[data-unpick]');if(!t)return;
+  const d=t.dataset;
+  if(d.tab){tab=d.tab;if(tab==='cards')cards.queue=null;render()}
+  else if(d.speak)speak(d.speak);
+  else if(d.start)start(d.start);
+  else if(d.opt!==undefined&&run&&!run.res){
+    const q=run.qs[run.i],ok=q.options[+d.opt]===q.correct;
+    run.res={ok,sel:+d.opt};if(ok)run.score++;render();
+  }
+  else if(d.pick!==undefined&&run&&!run.res){run.pick.push(+d.pick);render()}
+  else if(d.unpick!==undefined&&run&&!run.res){run.pick=run.pick.filter(i=>i!==+d.unpick);render()}
+  else if(d.act)act(d.act);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&&run&&!run.res)check()});
+render();
+</script>
+</body>
+</html>
