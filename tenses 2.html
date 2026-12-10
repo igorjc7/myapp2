@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>English Tenses Master</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    min-height: 100vh;
+    padding: 20px;
+    user-select: none;
+  }
+  h1 {
+    text-align: center;
+    color: #2d3436;
+    text-shadow: 2px 2px 0 #fff;
+    margin-bottom: 10px;
+    font-size: 2.5em;
+  }
+  .info {
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+  .badge {
+    background: rgba(255,255,255,0.8);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 1.2em;
+    color: #2d3436;
+    font-weight: bold;
+    border: 2px solid #2d3436;
+  }
+  .controls { text-align: center; margin-bottom: 15px; }
+  .btn {
+    background: #ff7675;
+    color: white;
+    border: 3px solid #2d3436;
+    padding: 10px 20px;
+    font-size: 1.1em;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #2d3436;
+    font-family: inherit;
+    margin: 5px;
+    transition: transform 0.1s;
+  }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #2d3436; }
+  .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #2d3436; }
+  .btn.green { background: #00b894; }
+  .btn.blue  { background: #0984e3; }
+  .btn.purple { background: #6c5ce7; }
+
+  /* Слова-карточки сверху */
+  .words-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 20px;
+    min-height: 80px;
+    margin-bottom: 30px;
+  }
+  .word-card {
+    background: #fff;
+    border: 3px solid #2d3436;
+    padding: 12px 18px;
+    font-size: 1.3em;
+    font-weight: bold;
+    border-radius: 15px;
+    cursor: grab;
+    box-shadow: 4px 4px 0 #2d3436;
+    transition: transform 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .word-card.new-word {
+    background: #ffeaa7 !important;
+    border-color: #d63031;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 4px 4px 0 #2d3436; }
+    50% { box-shadow: 4px 4px 0 #d63031, 0 0 15px #fdcb6e; }
+  }
+  .word-card:hover { transform: rotate(-2deg) scale(1.05); }
+  .word-card.dragging { opacity: 0.4; }
+  
+  .word-card .speaker {
+    cursor: pointer;
+    background: #74b9ff;
+    border: 2px solid #2d3436;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+  }
+
+  /* Стикеры-времена снизу */
+  .tenses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .tense-sticker {
+    background: #fff;
+    border: 4px solid #2d3436;
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: 5px 5px 0 #2d3436;
+    transition: transform 0.2s;
+    min-height: 180px;
+    position: relative;
+  }
+  .tense-sticker h3 {
+    font-size: 1.3em;
+    color: #2d3436;
+    margin-bottom: 5px;
+    text-align: center;
+    border-bottom: 2px dashed #b2bec3;
+    padding-bottom: 5px;
+  }
+  .tense-sticker .formula {
+    font-size: 1em;
+    color: #636e72;
+    text-align: center;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .tense-sticker .drop-zone {
+    min-height: 80px;
+    border: 3px dashed #b2bec3;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .tense-sticker.over {
+    transform: scale(1.02);
+    background: #fff3cd;
+    border-color: #fdcb6e;
+  }
+  .tense-sticker.correct {
+    animation: pop 0.5s;
+    background: #d4edda;
+    border-color: #28a745;
+  }
+  .tense-sticker.wrong {
+    animation: shake 0.4s;
+  }
+
+  /* Частицы при успехе */
+  .particle {
+    position: fixed;
+    font-size: 1.5em;
+    pointer-events: none;
+    z-index: 9999;
+    animation: particleFly 1s ease-out forwards;
+  }
+  @keyframes particleFly {
+    0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 0; }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  .message {
+    text-align: center;
+    font-size: 1.5em;
+    color: #2d3436;
+    margin-top: 15px;
+    font-weight: bold;
+    min-height: 40px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎓 English Tenses Master</h1>
+
+<div class="info">
+  <div class="badge">📚 Цикл: <span id="level">1</span></div>
+  <div class="badge">⭐ Счёт: <span id="score">0</span> / <span id="total">0</span></div>
+  <div class="badge">❌ Ошибки: <span id="errors">0</span></div>
+</div>
+
+<div class="controls">
+  <button class="btn blue" onclick="speakAllWords()">🔊 Прослушать все</button>
+  <button class="btn green" onclick="restartLevel()">🔄 Повторить цикл</button>
+  <button class="btn purple" id="nextBtn" onclick="nextLevel()" disabled>➡️ Следующий цикл</button>
+</div>
+
+<div class="words-container" id="words"></div>
+<div class="tenses" id="tenses"></div>
+<div class="message" id="message">Перетащи слово-подсказку к правильному времени!</div>
+
+<script>
+// Данные из PDF файла (все 12 времен)
+const tensesData = [
+  {
+    name: "Present Simple",
+    formula: "do/does + V",
+    identifiers: ["always", "usually", "often", "rarely", "seldom", "never", "every day", "on Sundays"]
+  },
+  {
+    name: "Past Simple",
+    formula: "V2 / did + V",
+    identifiers: ["yesterday", "last night", "last week", "ago", "in 1975"]
+  },
+  {
+    name: "Future Simple",
+    formula: "will + V",
+    identifiers: ["tomorrow", "next week", "soon", "in a year", "I think", "I hope"]
+  },
+  {
+    name: "Present Continuous",
+    formula: "am/is/are + V-ing",
+    identifiers: ["now", "at the moment", "these days", "look!", "listen!"]
+  },
+  {
+    name: "Past Continuous",
+    formula: "was/were + V-ing",
+    identifiers: ["while", "when", "as", "at 5 o'clock yesterday", "all day yesterday"]
+  },
+  {
+    name: "Future Continuous",
+    formula: "will be + V-ing",
+    identifiers: ["tomorrow at 5", "this time next week"]
+  },
+  {
+    name: "Present Perfect",
+    formula: "have/has + V3",
+    identifiers: ["already", "just", "yet", "ever", "never", "recently", "lately", "since", "for"]
+  },
+  {
+    name: "Past Perfect",
+    formula: "had + V3",
+    identifiers: ["before", "after", "by", "by the time", "already"]
+  },
+  {
+    name: "Future Perfect",
+    formula: "will have + V3",
+    identifiers: ["by tomorrow", "by next year", "by the time"]
+  },
+  {
+    name: "Present Perfect Continuous",
+    formula: "have/has been + V-ing",
+    identifiers: ["for 2 hours", "since morning", "all day"]
+  },
+  {
+    name: "Past Perfect Continuous",
+    formula: "had been + V-ing",
+    identifiers: ["for 2 hours before", "since morning when"]
+  },
+  {
+    name: "Future Perfect Continuous",
+    formula: "will have been + V-ing",
+    identifiers: ["for 2 hours by tomorrow", "by next year"]
+  }
+];
+
+let currentLevel = 1;
+let score = 0;
+let total = 0;
+let errors = 0;
+let currentWords = [];
+let newWordsList = [];
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function speakAllWords() {
+  currentWords.forEach((w, i) => {
+    setTimeout(() => speak(w.text), i * 1000);
+  });
+}
+
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function spawnParticles(x, y) {
+  const emojis = ['✨', '⭐', '🎉', '✅'];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    const angle = (Math.PI * 2 * i) / 6;
+    const dist = 60 + Math.random() * 40;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function loadLevel() {
+  score = 0;
+  errors = 0;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('errors').textContent = 0;
+  document.getElementById('level').textContent = currentLevel;
+  document.getElementById('nextBtn').disabled = true;
+  
+  const tensesEl = document.getElementById('tenses');
+  const wordsEl = document.getElementById('words');
+  tensesEl.innerHTML = '';
+  wordsEl.innerHTML = '';
+  
+  // Логика выбора слов для уровня
+  // Уровень 1: 2 слова из первых двух времен
+  // Уровень 2: +2 слова из следующих времен и т.д.
+  
+  let availableIdentifiers = [];
+  tensesData.forEach(t => {
+    t.identifiers.forEach(id => {
+      availableIdentifiers.push({ text: id, correctTense: t.name });
+    });
+  });
+
+  // Берем первые N слов в зависимости от уровня (по 2 за уровень)
+  const count = currentLevel * 2;
+  // Чтобы не выходить за пределы массива
+  const safeCount = Math.min(count, availableIdentifiers.length);
+  
+  // Для игры берем случайные safeCount слов из доступных
+  let selectedWords = shuffle([...availableIdentifiers]).slice(0, safeCount);
+  
+  // Определяем, какие слова новые в этом уровне (последние 2)
+  newWordsList = selectedWords.slice(-2).map(w => w.text);
+  
+  currentWords = selectedWords;
+  total = currentWords.length;
+  document.getElementById('total').textContent = total;
+  
+  document.getElementById('message').textContent = 
+    `🎯 Цикл ${currentLevel}: новые слова — ${newWordsList.join(', ')}`;
+
+  // Рендерим стикеры времен (только те, которые есть в выбранных словах)
+  const activeTensesNames = [...new Set(currentWords.map(w => w.correctTense))];
+  
+  tensesData.forEach(tense => {
+    if (activeTensesNames.includes(tense.name)) {
+      const sticker = document.createElement('div');
+      sticker.className = 'tense-sticker';
+      sticker.dataset.tense = tense.name;
+      sticker.innerHTML = `
+        <h3>${tense.name}</h3>
+        <div class="formula">${tense.formula}</div>
+        <div class="drop-zone"></div>
+      `;
+      
+      sticker.addEventListener('dragover', e => {
+        e.preventDefault();
+        sticker.classList.add('over');
+      });
+      sticker.addEventListener('dragleave', () => sticker.classList.remove('over'));
+      sticker.addEventListener('drop', e => {
+        e.preventDefault();
+        sticker.classList.remove('over');
+        const wordText = e.dataTransfer.getData('text/plain');
+        checkAnswer(sticker, wordText);
+      });
+
+      tensesEl.appendChild(sticker);
+    }
+  });
+
+  // Рендерим слова
+  shuffle(currentWords).forEach(wordObj => {
+    const card = document.createElement('div');
+    card.className = 'word-card' + (newWordsList.includes(wordObj.text) ? ' new-word' : '');
+    card.draggable = true;
+    card.dataset.word = wordObj.text;
+    card.innerHTML = `
+      <span class="speaker">🔊</span>
+      <span>${wordObj.text}</span>
+    `;
+    
+    card.querySelector('.speaker').addEventListener('click', (e) => {
+      e.stopPropagation();
+      speak(wordObj.text);
+    });
+    
+    card.addEventListener('dragstart', e => {
+      card.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', wordObj.text);
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+
+    wordsEl.appendChild(card);
+  });
+}
+
+function checkAnswer(sticker, wordText) {
+  const correctTense = sticker.dataset.tense;
+  const wordObj = currentWords.find(w => w.text === wordText);
+  
+  if (wordObj && wordObj.correctTense === correctTense) {
+    score++;
+    document.getElementById('score').textContent = score;
+    speak("Correct! " + wordText);
+    
+    const zone = sticker.querySelector('.drop-zone');
+    const movedCard = document.querySelector(`.word-card[data-word="${wordText}"]`);
+    if (movedCard) {
+      movedCard.draggable = false;
+      movedCard.style.cursor = 'default';
+      movedCard.style.boxShadow = 'none';
+      movedCard.style.border = '2px solid #28a745';
+      movedCard.style.background = '#d4edda';
+      zone.appendChild(movedCard);
+    }
+    
+    sticker.classList.add('correct');
+    setTimeout(() => sticker.classList.remove('correct'), 500);
+    
+    const rect = sticker.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width/2, rect.top + rect.height/2);
+
+    if (score === total) {
+      document.getElementById('message').textContent = `🎉 Цикл ${currentLevel} пройден!`;
+      speak("Great job! Level complete!");
+      document.getElementById('nextBtn').disabled = false;
+    }
+  } else {
+    errors++;
+    document.getElementById('errors').textContent = errors;
+    speak("Try again");
+    sticker.classList.add('wrong');
+    setTimeout(() => sticker.classList.remove('wrong'), 400);
+    document.getElementById('message').textContent = "❌ Это слово не подходит к этому времени.";
+  }
+}
+
+function nextLevel() {
+  currentLevel++;
+  loadLevel();
+}
+
+function restartLevel() {
+  loadLevel();
+}
+
+// Запуск при загрузке
+loadLevel();
+</script>
+</body>
+</html>
